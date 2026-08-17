@@ -29,7 +29,7 @@ describe('ThemeRuntime', () => {
     // jsdom matchMedia is absent; system resolves to light.
     expect(snapshot.active.id).toBe('light')
     expect(snapshot.active.colorScheme).toBe('light')
-    expect(snapshot.themes.map(t => t.id)).toEqual(['light', 'dark'])
+    expect(snapshot.themes.map(t => t.id)).toEqual(['light', 'dark', 'fallout'])
   })
 
   it('setTheme switches, writes through the scope, republishes, and keeps DOM untouched', () => {
@@ -58,6 +58,17 @@ describe('ThemeRuntime', () => {
     expect(events).toHaveLength(1)
   })
 
+  it('fallout is a built-in dark theme whose preference persists through the scope', () => {
+    const { theme, host } = make()
+    const builtIn = theme.getTheme().themes.find(t => t.id === 'fallout')
+    expect(builtIn).toMatchObject({ colorScheme: 'dark' })
+    expect(Object.keys(builtIn!.tokens).length).toBeGreaterThan(0)
+    theme.setTheme('fallout')
+    expect(theme.getTheme().preference).toBe('fallout')
+    expect(theme.getTheme().active.colorScheme).toBe('dark')
+    expect(host.set).toHaveBeenCalledWith('preference', 'fallout')
+  })
+
   it('adopts a section already standing at construction', () => {
     const host = stubSettingsScope<ThemeSettings>()
     host.publish({ status: 'ready', value: { preference: 'dark' }, revision: 1, writable: true })
@@ -75,12 +86,12 @@ describe('ThemeRuntime', () => {
   it('registered themes join the snapshot; disposing the active one resets to default', () => {
     const { theme, events, host } = make()
     const dispose = theme.register({ id: 'sepia', colorScheme: 'light', tokens: { '--dsw-alias-bg-base': 'red' } })
-    expect(theme.getTheme().themes.map(t => t.id)).toEqual(['light', 'dark', 'sepia'])
+    expect(theme.getTheme().themes.map(t => t.id)).toEqual(['light', 'dark', 'fallout', 'sepia'])
     theme.setTheme('sepia')
     expect(theme.getTheme().active.tokens['--dsw-alias-bg-base']).toBe('red')
     dispose()
     expect(theme.getTheme().preference).toBe('system')
-    expect(theme.getTheme().themes.map(t => t.id)).toEqual(['light', 'dark'])
+    expect(theme.getTheme().themes.map(t => t.id)).toEqual(['light', 'dark', 'fallout'])
     // Custom ids are in-process extension themes; only the built-in product
     // preferences cross the Host settings schema.
     expect(host.set).not.toHaveBeenCalled()

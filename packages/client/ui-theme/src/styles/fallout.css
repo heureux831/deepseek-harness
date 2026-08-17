@@ -1,0 +1,208 @@
+/* Pip-Boy CRT flavor for the built-in Fallout theme, scoped to the presenter's
+   `body[data-ds-theme="fallout"]` attribute. The palette arrives as inline
+   alias tokens (fallout-tokens.ts); this sheet adds the terminal chrome:
+   monospace typography, square corners, double-line phosphor bezels, a
+   PIP-BOY sidebar title bar, a composer window header aligned above the input
+   card, CRT scanlines plus vignette and radiation watermark, and green
+   selection/focus accents. All motion rides prefers-reduced-motion. The font
+   tokens reference --dsw-font-family / --ds-font-family-code, so overriding
+   the pair retints every text role.
+
+   No body-wide letter-spacing: the composer renders the draft as two stacked
+   text layers (the textarea's caret over the backdrop's glyphs) that MUST
+   share identical metrics, and Chromium resolves `letter-spacing` to `normal`
+   on textareas while the backdrop keeps the inherited value — the layers
+   drift by the accumulated spacing on long drafts. Chrome (title bars,
+   buttons) sets its own letter-spacing explicitly. */
+
+body[data-ds-theme='fallout'] {
+  --dsw-font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas,
+    'Liberation Mono', Menlo, Courier, 'PingFang SC', 'Microsoft YaHei', monospace;
+  --ds-font-family-code: 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas,
+    'Liberation Mono', Menlo, Courier, 'PingFang SC', 'Microsoft YaHei', monospace;
+}
+
+/* Terminal chrome: every corner squared. The theme id scopes the rule, so the
+   neutral palettes keep the design system's radii. */
+body[data-ds-theme='fallout'] * {
+  border-radius: 0 !important;
+}
+
+/* Phosphor glow on the focused element and interactive labels. */
+body[data-ds-theme='fallout'] :focus-visible {
+  box-shadow: 0 0 0 2px rgba(93, 255, 110, 0.55), 0 0 14px rgba(93, 255, 110, 0.3);
+}
+
+body[data-ds-theme='fallout'] button {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+body[data-ds-theme='fallout'] a,
+body[data-ds-theme='fallout'] [class*='markdown'] a {
+  text-shadow: 0 0 5px rgba(93, 255, 110, 0.3);
+}
+
+body[data-ds-theme='fallout'] ::selection {
+  background: rgba(93, 255, 110, 0.28);
+  color: #eafff0;
+}
+
+/* CRT overlays: a vignette with a faint radiation watermark behind the
+   scanline sheet. Both are pointer-transparent and never intercept input. */
+body[data-ds-theme='fallout']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxNiAxNicgb3BhY2l0eT0nMC4wOCc+PGNpcmNsZSBjeD0nOCcgY3k9JzgnIHI9JzEuOScgZmlsbD0nIzVkZmY2ZScvPjxwYXRoIGQ9J005LjQwOCAxMC42NDlMMTEuMjM5IDE0LjA5Mkw0Ljc2MSAxNC4wOTJMNi41OTIgMTAuNjQ5WicgZmlsbD0nIzVkZmY2ZScvPjxwYXRoIGQ9J001LjAwMiA3Ljg5NUwxLjEwNCA3Ljc1OUw0LjM0NCAyLjE0OUw2LjQxIDUuNDU2WicgZmlsbD0nIzVkZmY2ZScvPjxwYXRoIGQ9J005LjU5IDUuNDU2TDExLjY1NiAyLjE0OUwxNC44OTYgNy43NTlMMTAuOTk4IDcuODk1WicgZmlsbD0nIzVkZmY2ZScvPjwvc3ZnPg==")
+      no-repeat right 32px bottom 32px / 180px,
+    radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.38) 100%);
+}
+
+/* CRT scanline overlay: pointer-transparent so it never intercepts input, and
+   opaque enough to read as a screen without washing out the interface. */
+body[data-ds-theme='fallout']::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.22) 2px 3px
+  );
+  opacity: 0.45;
+}
+
+/* Screen bezel: the whole frame reads as a pip-boy panel. Drawn as inset
+   shadows, not borders — these containers are box-sizing: content-box at
+   100% height, so a real border would inflate the layout past the viewport
+   and clip bottom-pinned chrome (the sidebar's settings seat). */
+body[data-ds-theme='fallout'] [class*='frame'] {
+  box-shadow:
+    inset 0 0 28px rgba(93, 255, 110, 0.06),
+    inset 0 0 0 1px rgba(93, 255, 110, 0.28),
+    inset 0 0 0 3px rgba(93, 255, 110, 0.28);
+}
+
+/* Sidebar as a pip-boy pane: double-line bezel plus a terminal title bar. The
+   column becomes a flex stack so the title bar takes its own row and the
+   sidebar root fills the remainder — the bottom-pinned settings seat then
+   stays inside the viewport at every height (the default composition lets the
+   height:100% root overflow short viewports). */
+body[data-ds-theme='fallout'] [class*='sidebarCol'] {
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    inset 0 0 0 1px rgba(93, 255, 110, 0.24),
+    inset 0 0 0 3px rgba(93, 255, 110, 0.24);
+}
+
+body[data-ds-theme='fallout'] [class*='sidebarCol'] [class*='root'] {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+/* Collapsed rail: the title bar gives way to the icon rail (56px wide), so no
+   clipped text sliver survives the shrink. */
+body[data-ds-theme='fallout'] [class*='sidebarCol']:has([class*='collapsed'])::before {
+  display: none;
+}
+
+body[data-ds-theme='fallout'] [class*='sidebarCol']::before {
+  content: 'PIP-BOY 3000 :: DSH TERMINAL ▮';
+  display: block;
+  flex: none;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(93, 255, 110, 0.35);
+  background: rgba(93, 255, 110, 0.08);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Details pane gets the same double-line bezel. */
+body[data-ds-theme='fallout'] [class*='detailsCol'] {
+  box-shadow:
+    inset 0 0 0 1px rgba(93, 255, 110, 0.24),
+    inset 0 0 0 3px rgba(93, 255, 110, 0.24);
+}
+
+/* Composer as a terminal window: the seat draws a double-line bezel and a
+   header bar above the input card. The header is aligned to the card's own
+   box — same side clearance, same max width, centered the same way — so the
+   prompt text sits directly above the input and tracks its left edge at every
+   column width. No block cursor after the prompt: Chromium's caret-shape is
+   unreliable inside a wrapping textarea, and a synthetic block would need
+   ch-unit math against the exact glyph width. The caret stays a plain
+   phosphor caret. */
+body[data-ds-theme='fallout'] [class*='composerSeat'] {
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow:
+    inset 0 0 0 1px rgba(93, 255, 110, 0.42),
+    inset 0 0 0 3px rgba(93, 255, 110, 0.42);
+}
+
+body[data-ds-theme='fallout'] [class*='composerSeat']::before {
+  content: '> DSH://COMPOSER — READY';
+  display: block;
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--dsh-composer-side-clearance));
+  max-width: var(--dsh-composer-card-max-width);
+  margin: 8px 0 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(93, 255, 110, 0.3);
+  background: rgba(93, 255, 110, 0.07);
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--ds-font-family-code);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Phosphor text caret: standard shape, always at the true caret position. */
+body[data-ds-theme='fallout'] textarea,
+body[data-ds-theme='fallout'] [contenteditable='true'] {
+  caret-color: var(--dsw-alias-state-success-primary);
+}
+
+/* The composer stats line below the input card shows its full text: the base
+   row elides with an ellipsis and a hover tooltip, but a terminal footer
+   wraps instead, so the cache-hit and token groups stay readable at any
+   width. */
+body[data-ds-theme='fallout'] [data-slot='conversation.composer.dock'] [class*='root'] {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Dialog: strong double-line terminal frame with phosphor glow. */
+body[data-ds-theme='fallout'] [role='dialog'] {
+  border: 2px double rgba(93, 255, 110, 0.5);
+  box-shadow: 0 0 26px rgba(93, 255, 110, 0.14), var(--dsw-shadow-lv3);
+}
+
+/* A faint, occasional phosphor flicker; motion-safe users keep the static scan. */
+@media (prefers-reduced-motion: no-preference) {
+  body[data-ds-theme='fallout']::after {
+    animation: dsh-fallout-flicker 4.2s infinite;
+  }
+}
+
+@keyframes dsh-fallout-flicker {
+  0%, 91%, 94%, 100% { opacity: 0.45; }
+  92% { opacity: 0.38; }
+  93% { opacity: 0.45; }
+  96% { opacity: 0.41; }
+}
