@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-17-built-in-fallout-theme.md
+2026-08-17-built-in-fallout-theme.md: be538c53687648b5d8bf8bcae243045350ffb30f
+2026-08-17-built-in-fallout-theme.zh.md: b49e571dde72548037512fbc4710c54c6ae0a190

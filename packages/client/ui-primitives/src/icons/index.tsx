@@ -727,6 +727,16 @@ export const IconFollowsystemOutline16 = ({ size = 16, className }: IconProps) =
   </svg>
 )
 
+/** ic_ds_radiation_outline_16 (harness-only hand-drawn glyph; Fallout theme cube). */
+export const IconRadiationOutline16 = ({ size = 16, className }: IconProps) => (
+  <svg width={size} height={size} className={className} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="8" cy="8" r="1.9" fill="currentColor" />
+    <path d="M9.408 10.649L11.239 14.092L4.761 14.092L6.592 10.649Z" fill="currentColor" />
+    <path d="M5.002 7.895L1.104 7.759L4.344 2.149L6.41 5.456Z" fill="currentColor" />
+    <path d="M9.59 5.456L11.656 2.149L14.896 7.759L10.998 7.895Z" fill="currentColor" />
+  </svg>
+)
+
 /** ic_ds_data_outline_16 */
 export const IconDataOutline16 = ({ size = 16, className }: IconProps) => (
   <svg width={size} height={size} className={className} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">

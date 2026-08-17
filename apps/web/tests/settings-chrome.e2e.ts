@@ -344,6 +344,67 @@ describe('web e2e: settings modal and General preferences', () => {
     expect(tripwire.pageErrors).toEqual([])
   }, 90_000)
 
+  it('switches to the Fallout theme through the Appearance cube and persists it', async () => {
+    onTestFailed(() => saveFailureShot(page, 'web-e2e-settings-fallout'))
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.getByRole('button', { name: '设置', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: '设置' })
+    await dialog.waitFor({ timeout: 10_000 })
+    const falloutCube = dialog.getByRole('button', { name: '废土' })
+    await falloutCube.click()
+    await expect.poll(() => falloutCube.getAttribute('aria-pressed'), { timeout: 5_000 }).toBe('true')
+    const state = await page.evaluate(() => {
+      const computed = getComputedStyle(document.body)
+      return {
+        attr: document.body.hasAttribute('data-ds-dark-theme'),
+        theme: document.body.getAttribute('data-ds-theme'),
+        background: computed.backgroundColor,
+        token: computed.getPropertyValue('--dsw-alias-bg-base').trim(),
+        font: computed.fontFamily,
+        themeColor: document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content ?? null,
+      }
+    })
+    // The whole cascade from one gesture: dark palette attribute, theme-id hook,
+    // phosphor alias token, CRT font stack, and synchronized theme-color metadata.
+    expect(state.attr).toBe(true)
+    expect(state.theme).toBe('fallout')
+    expect(state.background).toBe('rgb(4, 18, 10)')
+    expect(state.token).toBe('#04120a')
+    expect(state.font).toContain('SF Mono')
+    expect(state.themeColor).toBe(state.background)
+    // Terminal chrome pins: square corners, double-line dialog frame, a
+    // pip-boy sidebar title bar, a phosphor caret, and the composer header
+    // bar (prompt text above the input card, no blinking cursor after it).
+    expect(await falloutCube.evaluate(el => getComputedStyle(el).borderRadius)).toBe('0px')
+    expect(await dialog.evaluate(el => getComputedStyle(el).borderStyle)).toBe('double')
+    expect(await page.evaluate(() => {
+      const side = document.querySelector('[class*="sidebarCol"]')
+      return side === null ? null : getComputedStyle(side, '::before').content
+    })).toContain('PIP-BOY')
+    expect(await page.evaluate(() => {
+      const input = document.querySelector('[data-composer-card] textarea')
+      return input === null ? null : getComputedStyle(input).getPropertyValue('caret-color')
+    })).toBe('rgb(93, 255, 110)')
+    expect(await page.evaluate(() => {
+      const seat = document.querySelector('[class*="composerSeat"]')
+      return seat === null ? null : getComputedStyle(seat, '::before').content
+    })).toContain('DSH://COMPOSER')
+    expect(await page.evaluate(() => {
+      const seat = document.querySelector('[class*="composerSeat"]')
+      return seat === null ? null : getComputedStyle(seat, '::before').animationName
+    })).toBe('none')
+    await expect.poll(async () => readFile(join(scaffold.harnessHome, 'settings.yaml'), 'utf8'), { timeout: 5_000 })
+      .toMatch(/ui-theme:\n\s+preference: fallout/)
+    // Restore for the specs that follow: the shared page returns to the light default.
+    await dialog.getByRole('button', { name: '浅色' }).click()
+    await expect.poll(() => dialog.getByRole('button', { name: '浅色' }).getAttribute('aria-pressed'), { timeout: 5_000 })
+      .toBe('true')
+    await expect.poll(() => page.evaluate(() => document.body.getAttribute('data-ds-theme')), { timeout: 5_000 })
+      .toBe('light')
+    await page.keyboard.press('Escape')
+    expect(tripwire.pageErrors).toEqual([])
+  }, 60_000)
+
   it('persists the busy-state Enter behavior across reload and a distinct port', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-settings-enter-behavior'))
     await page.getByRole('button', { name: '设置', exact: true }).click()
